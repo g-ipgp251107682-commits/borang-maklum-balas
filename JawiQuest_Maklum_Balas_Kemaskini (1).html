@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JawiQuest: Misi Dunia Jawi — Ganjaran Penjelajah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-deep: #180c36;
+      --bg-purple: #2b1463;
+      --panel-bg: #23124d;
+      --panel-light: #f9f7ff;
+      --blue-hero: #2563eb;
+      --blue-bright: #38bdf8;
+      --green-quest: #10b981;
+      --green-dark: #047857;
+      --gold-main: #fbbf24;
+      --gold-dark: #b45309;
+      --gold-light: #fef08a;
+      --text-dark: #1e1b4b;
+      --text-light: #f8fafc;
+      --pixel-shadow: 4px 4px 0px #0f0724;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      padding-bottom: 40px;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      margin-top: 12px;
+      background: rgba(35, 18, 77, 0.9);
+      border: 3px solid var(--gold-main);
+      box-shadow: var(--pixel-shadow);
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.78rem;
+      color: var(--gold-main);
+      line-height: 1.4;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .hud-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hud-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border: 2px solid #fff;
+      background: var(--blue-hero);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #090418;
+      transition: transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #090418;
+    }
+
+    .hud-btn.muted {
+      background: #475569;
+      border-color: #94a3b8;
+    }
+
+    .hud-btn.voice-btn {
+      background: var(--green-dark);
+      border-color: #6ee7b7;
+    }
+
+    /* Main Game Container */
+    .game-wrapper {
+      width: 100%;
+      max-width: 920px;
+      padding: 16px;
+      margin-top: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .pixel-card {
+      background: var(--panel-bg);
+      border: 4px solid var(--gold-main);
+      box-shadow: 0 0 0 4px #110829, 8px 8px 0 4px rgba(0, 0, 0, 0.55);
+      padding: 28px 24px;
+      position: relative;
+      animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Corner Pixel Rivets */
+    .pixel-card::before, .pixel-card::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--gold-light);
+    }
+    .pixel-card::before { top: 6px; left: 6px; }
+    .pixel-card::after { top: 6px; right: 6px; }
+
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    /* Typography */
+    .pixel-heading {
+      font-family: 'Press Start 2P', monospace;
+      color: var(--gold-main);
+      text-shadow: 3px 3px 0 #0f0724;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .sub-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--blue-bright);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Hero Character & Dialogue Box */
+    .hero-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 18px 0;
+    }
+
+    .hero-visual-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-sprite {
+      animation: heroBounce 1.4s infinite ease-in-out;
+      filter: drop-shadow(0 8px 0 rgba(0,0,0,0.45));
+    }
+
+    @keyframes heroBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .glowing-trophy {
+      animation: trophyPulse 1.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes trophyPulse {
+      0% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6)); }
+      100% { transform: scale(1.08) rotate(3deg); filter: drop-shadow(0 0 22px rgba(251, 191, 36, 1)); }
+    }
+
+    .twinkle-stars {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .star-icon {
+      font-size: 1.6rem;
+      animation: twinkle 1.2s infinite alternate;
+    }
+    .star-icon:nth-child(2) { animation-delay: 0.4s; font-size: 2rem; }
+    .star-icon:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .dialogue-box {
+      background: #ffffff;
+      color: var(--text-dark);
+      border: 4px solid var(--blue-bright);
+      box-shadow: 5px 5px 0 #0c0620;
+      padding: 18px 20px;
+      border-radius: 4px;
+      max-width: 680px;
+      width: 100%;
+      position: relative;
+    }
+
+    .dialogue-tag {
+      display: inline-block;
+      background: var(--blue-hero);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.62rem;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      border: 2px solid #0f0724;
+    }
+
+    .dialogue-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: #1e1b4b;
+    }
+
+    /* Retro Buttons */
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .retro-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      padding: 14px 28px;
+      border: 3px solid #fff;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 #090418;
+      transition: transform 0.1s, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-transform: uppercase;
+    }
+
+    .retro-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .retro-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 #090418;
+    }
+
+    .retro-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #1e1b4b;
+      border-color: #fef9c3;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border-color: #a7f3d0;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #bfdbfe;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
+      color: #ffffff;
+      border-color: #ddd6fe;
+    }
+
+    /* Form Inputs (Screen 2) */
+    .form-box {
+      max-width: 580px;
+      margin: 20px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .input-group label {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .pixel-input {
+      width: 100%;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 14px 16px;
+      border: 4px solid var(--blue-bright);
+      background: #ffffff;
+      color: var(--text-dark);
+      box-shadow: 4px 4px 0 #0c0620;
+      outline: none;
+    }
+
+    .pixel-input:focus {
+      border-color: var(--gold-main);
+      background: #fefce8;
+    }
+
+    .notice-banner {
+      background: rgba(251, 191, 36, 0.16);
+      border: 2px dashed var(--gold-main);
+      padding: 14px 16px;
+      color: #fef08a;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      line-height: 1.45;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: none;
+      margin-top: 6px;
+    }
+
+    /* Progress Bar (Screen 3) */
+    .quest-progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .quest-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .quest-progress-track {
+      width: 100%;
+      height: 22px;
+      background: #12082b;
+      border: 3px solid var(--blue-bright);
+      padding: 2px;
+    }
+
+    .quest-progress-fill {
+      height: 100%;
+      width: 16.6%;
+      background: linear-gradient(90deg, var(--green-quest), var(--gold-main));
+      transition: width 0.35s ease;
+    }
+
+    /* Question Cards */
+    .question-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .options-grid.activities-grid {
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    }
+
+    .option-card {
+      background: #31196e;
+      border: 3px solid #6366f1;
+      box-shadow: 4px 4px 0 #0d0622;
+      padding: 18px 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #fff;
+      user-select: none;
+    }
+
+    .option-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--blue-bright);
+      background: #3b2082;
+    }
+
+    .option-card.selected {
+      background: linear-gradient(180deg, #065f46 0%, #047857 100%);
+      border-color: var(--gold-main);
+      box-shadow: 0 0 0 3px var(--gold-main), 5px 5px 0 #0d0622;
+      animation: selectBounce 0.35s ease;
+    }
+
+    @keyframes selectBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .option-emoji {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .option-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .feedback-textarea {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      display: block;
+      min-height: 120px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 16px;
+      border: 4px solid var(--blue-bright);
+      box-shadow: 4px 4px 0 #0d0622;
+      resize: vertical;
+      color: var(--text-dark);
+    }
+
+    /* Treasure Chest Stage (Screen 4) */
+    .chest-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 18px 0;
+      position: relative;
+    }
+
+    .chest-glow-aura {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.85) 0%, rgba(251, 191, 36, 0) 70%);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .chest-glow-aura.active {
+      opacity: 1;
+      transform: scale(1.45);
+    }
+
+    .chest-svg-wrap {
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .chest-shake {
+      animation: chestShake 0.6s ease-in-out;
+    }
+
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-6deg) scale(1.05); }
+      40% { transform: rotate(6deg) scale(1.08); }
+      60% { transform: rotate(-5deg) scale(1.08); }
+      80% { transform: rotate(5deg) scale(1.05); }
+    }
+
+    /* ============================================================
+       CERTIFICATE DESIGN (A4 LANDSCAPE PROPORTION)
+       ============================================================ */
+    .cert-section {
+      margin-top: 10px;
+      animation: cardPop 0.5s ease;
+    }
+
+    .cert-scroll-container {
+      width: 100%;
+      overflow-x: auto;
+      padding: 10px 0 18px;
+      display: flex;
+      justify-content: safe center;
+    }
+
+    /* Exact A4 Landscape Aspect Ratio (297mm x 210mm => 1122px x 794px) */
+    .certificate-sheet {
+      width: 100%;
+      max-width: 860px;
+      aspect-ratio: 297 / 210;
+      background: linear-gradient(135deg, #fffdf7 0%, #fef9e7 55%, #f5f3ff 100%);
+      color: #1e1b4b;
+      position: relative;
+      padding: 26px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Golden Pixel Frame */
+    .cert-outer-border {
+      border: 6px solid #d97706;
+      outline: 4px solid #fbbf24;
+      outline-offset: -12px;
+      width: 100%;
+      height: 100%;
+      padding: 22px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(251, 191, 36, 0.12) 0%, transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(59, 130, 246, 0.1) 0%, transparent 35%);
+    }
+
+    /* Pixel Corner Ornaments */
+    .cert-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: #f59e0b;
+      border: 3px solid #78350f;
+    }
+    .cert-corner.tl { top: 8px; left: 8px; }
+    .cert-corner.tr { top: 8px; right: 8px; }
+    .cert-corner.bl { bottom: 8px; left: 8px; }
+    .cert-corner.br { bottom: 8px; right: 8px; }
+
+    .cert-top-decor {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .cert-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(1rem, 2.3vw, 1.55rem);
+      color: #92400e;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .cert-subtitle {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+      font-weight: 700;
+      color: #2563eb;
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      padding: 4px 16px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .cert-intro {
+      font-size: clamp(0.85rem, 1.45vw, 1.05rem);
+      font-weight: 700;
+      color: #334155;
+      margin-top: 6px;
+    }
+
+    .cert-student-name-wrap {
+      width: 92%;
+      border-bottom: 3px dashed #d97706;
+      padding: 6px 12px;
+      margin: 4px 0;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cert-student-name {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 2.8vw, 2.05rem);
+      color: #1e1b4b;
+      text-transform: uppercase;
+      line-height: 1.2;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .cert-body-text {
+      font-size: clamp(0.8rem, 1.4vw, 1rem);
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.5;
+      max-width: 90%;
+    }
+
+    .cert-syabas {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.75rem, 1.5vw, 1.05rem);
+      color: #047857;
+      background: #ecfdf5;
+      border: 2px solid #34d399;
+      padding: 7px 18px;
+      margin-top: 4px;
+    }
+
+    .cert-footer {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 12px;
+      margin-top: 6px;
+      font-size: clamp(0.8rem, 1.35vw, 0.98rem);
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+
+    .cert-meta-block {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid #fcd34d;
+      padding: 6px 14px;
+    }
+
+    .cert-medal-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      padding: 6px 14px;
+      font-family: 'Fredoka', sans-serif;
+      color: #92400e;
+    }
+
+    /* Data Sync Status Badge */
+    .sync-status-box {
+      margin: 14px auto 0;
+      max-width: 760px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #64748b;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      text-align: center;
+      border-radius: 4px;
+    }
+
+    .sync-status-box.local-only {
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    .sync-status-box.synced {
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .hud-bar, .no-print, #confetti-canvas {
+        display: none !important;
+      }
+      .game-wrapper, .pixel-card {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .cert-scroll-container {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .certificate-sheet {
+        width: 297mm !important;
+        height: 209mm !important;
+        max-width: none !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 640px) {
+      .pixel-card {
+        padding: 20px 14px;
+      }
+      .pixel-heading {
+        font-size: 1.05rem;
+      }
+      .dialogue-text {
+        font-size: 1.02rem;
+      }
+      .retro-btn {
+        width: 100%;
+        font-size: 1rem;
+        padding: 12px 18px;
+      }
+      .certificate-sheet {
+        min-width: 640px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- TOP GAME HUD -->
+  <header class="hud-bar no-print">
+    <div class="hud-brand">
+      <svg width="30" height="30" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="6" y="1" width="4" height="2" fill="#fbbf24"/>
+        <rect x="4" y="3" width="8" height="3" fill="#f59e0b"/>
+        <rect x="2" y="6" width="12" height="4" fill="#fbbf24"/>
+        <rect x="5" y="10" width="6" height="3" fill="#d97706"/>
+        <rect x="3" y="13" width="10" height="2" fill="#fbbf24"/>
+      </svg>
+      <div class="hud-title">JAWIQUEST<br><span style="color:#38bdf8;font-size:0.62rem;">MISI DUNIA JAWI</span></div>
+    </div>
+
+    <div class="hud-controls">
+      <button type="button" id="btn-voice-replay" class="hud-btn voice-btn" title="Dengar suara karakter">
+        🗣️ Suara Guru
+      </button>
+      <button type="button" id="btn-bgm-toggle" class="hud-btn" title="Muzik latar retro">
+        🎵 Muzik: ON
+      </button>
+      <button type="button" id="btn-sfx-toggle" class="hud-btn" title="Kesan bunyi">
+        🔊 Bunyi: ON
+      </button>
+    </div>
+  </header>
+
+  <main class="game-wrapper">
+    <div class="pixel-card">
+
+      <!-- =========================================================
+           HALAMAN 1 — MISI BERJAYA!
+           ========================================================= -->
+      <section id="screen-1" class="screen active">
+        <div class="twinkle-stars" aria-hidden="true">
+          <span class="star-icon">⭐</span>
+          <span class="star-icon">🌟</span>
+          <span class="star-icon">⭐</span>
+        </div>
+
+        <h1 class="pixel-heading" style="font-size: clamp(1.3rem, 3vw, 2rem);">MISI BERJAYA!</h1>
+        <p class="sub-heading">Tahniah, Penjelajah Jawi!</p>
+
+        <div class="hero-stage">
+          <div class="hero-visual-row">
+            <!-- Original Pixel Art Teacher Superhero SVG (Inspired by retro hero style) -->
+            <svg class="hero-sprite" width="132" height="148" viewBox="0 0 22 25" shape-rendering="crispEdges" aria-label="Karakter Adiwira Guru JawiQuest">
+              <!-- Cape -->
+              <rect x="3" y="11" width="16" height="11" fill="#dc2626"/>
+              <rect x="2" y="13" width="18" height="8" fill="#b91c1c"/>
+              <!-- Hero Cap / Visor -->
+              <rect x="6" y="1" width="10" height="2" fill="#2563eb"/>
+              <rect x="5" y="3" width="12" height="2" fill="#1d4ed8"/>
+              <rect x="7" y="2" width="8" height="1" fill="#fbbf24"/>
+              <rect x="5" y="5" width="13" height="1" fill="#fbbf24"/>
+              <!-- Face -->
+              <rect x="6" y="6" width="10" height="6" fill="#fed7aa"/>
+              <!-- Hero Glasses / Eyes -->
+              <rect x="7" y="7" width="3" height="2" fill="#1e1b4b"/>
+              <rect x="12" y="7" width="3" height="2" fill="#1e1b4b"/>
+              <rect x="10" y="7" width="2" height="1" fill="#fbbf24"/>
+              <rect x="8" y="7" width="1" height="1" fill="#ffffff"/>
+              <rect x="13" y="7" width="1" height="1" fill="#ffffff"/>
+              <!-- Heroic Mustache & Smile -->
+              <rect x="7" y="10" width="8" height="1" fill="#1e1b4b"/>
+              <rect x="6" y="11" width="2" height="1" fill="#1e1b4b"/>
+              <rect x="14" y="11" width="2" height="1" fill="#1e1b4b"/>
+              <rect x="9" y="11" width="4" height="1" fill="#ffffff"/>
+              <!-- Superhero Suit -->
+              <rect x="6" y="12" width="10" height="7" fill="#2563eb"/>
+              <!-- Emblem on Chest -->
+              <rect x="9" y="13" width="4" height="4" fill="#fbbf24"/>
+              <rect x="10" y="14" width="2" height="2" fill="#10b981"/>
+              <!-- Belt -->
+              <rect x="6" y="18" width="10" height="2" fill="#fbbf24"/>
+              <rect x="10" y="18" width="2" height="2" fill="#ef4444"/>
+              <!-- Arms (Victory Pose!) -->
+              <rect x="3" y="9" width="3" height="5" fill="#2563eb"/>
+              <rect x="3" y="7" width="3" height="2" fill="#fbbf24"/>
+              <rect x="16" y="9" width="3" height="5" fill="#2563eb"/>
+              <rect x="16" y="7" width="3" height="2" fill="#fbbf24"/>
+              <!-- Legs & Boots -->
+              <rect x="7" y="20" width="3" height="3" fill="#1e3a8a"/>
+              <rect x="12" y="20" width="3" height="3" fill="#1e3a8a"/>
+              <rect x="6" y="23" width="4" height="2" fill="#fbbf24"/>
+              <rect x="12" y="23" width="4" height="2" fill="#fbbf24"/>
+            </svg>
+
+            <!-- Glowing Pixel Trophy -->
+            <svg class="glowing-trophy" width="110" height="120" viewBox="0 0 18 20" shape-rendering="crispEdges" aria-label="Trofi Kemenangan">
+              <rect x="4" y="2" width="10" height="2" fill="#fef08a"/>
+              <rect x="2" y="3" width="2" height="5" fill="#f59e0b"/>
+              <rect x="14" y="3" width="2" height="5" fill="#f59e0b"/>
+              <rect x="4" y="4" width="10" height="6" fill="#fbbf24"/>
+              <rect x="6" y="5" width="2" height="4" fill="#fef9c3"/>
+              <rect x="5" y="10" width="8" height="2" fill="#f59e0b"/>
+              <rect x="7" y="12" width="4" height="4" fill="#d97706"/>
+              <rect x="4" y="16" width="10" height="2" fill="#92400e"/>
+              <rect x="3" y="18" width="12" height="2" fill="#78350f"/>
+            </svg>
+          </div>
+
+          <div class="dialogue-box">
+            <span class="dialogue-tag">KAPTEN KEBENARAN JAWI</span>
+            <p class="dialogue-text" id="dialogue-1">
+              “Kuasa kebenaran! Kamu telah menyelesaikan misi JawiQuest dengan jayanya. Sebelum menerima ganjaran, kongsikan pengalaman pembelajaran kamu!”
+            </p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-start-mission" class="retro-btn btn-gold">
+            🚀 TERUSKAN MISI
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 2 — IDENTITI PENJELAJAH
+           ========================================================= -->
+      <section id="screen-2" class="screen">
+        <h2 class="pixel-heading" style="font-size: clamp(1.05rem, 2.4vw, 1.5rem);">IDENTITI PENJELAJAH</h2>
+        <p class="sub-heading">Lengkapkan Rekod Wira Jawi Kamu</p>
+
+        <div class="form-box">
+          <div class="input-group">
+            <label for="student-name">Nama Penuh Murid (Wajib) *</label>
+            <input type="text" id="student-name" class="pixel-input" placeholder="Contoh: AHMAD RAYYAN BIN ZULKIFLI" maxlength="70" autocomplete="off" />
+            <p id="err-name" class="error-msg">⚠️ Sila masukkan nama penuh kamu dahulu ya, Penjelajah!</p>
+          </div>
+
+          <div class="input-group">
+            <label for="student-class">Kelas (Wajib) *</label>
+            <input type="text" id="student-class" class="pixel-input" placeholder="Contoh: 2 Bestari / 2 Arif" maxlength="35" autocomplete="off" />
+            <p id="err-class" class="error-msg">⚠️ Sila masukkan nama kelas kamu dahulu!</p>
+          </div>
+
+          <div class="notice-banner">
+            <span style="font-size:1.6rem;">📜</span>
+            <span>Pastikan nama kamu dieja dengan betul kerana nama ini akan tertera pada sijil penyertaan.</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-s2-back" class="retro-btn btn-blue">⬅️ Kembali</button>
+          <button type="button" id="btn-s2-next" class="retro-btn btn-green">Seterusnya ➡️</button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 3 — MAKLUM BALAS MISI (SATU SOALAN SATU MASA)
+           ========================================================= -->
+      <section id="screen-3" class="screen">
+        <div class="quest-progress-wrap">
+          <div class="quest-progress-meta">
+            <span id="q-step-label">Soalan 1 daripada 6</span>
+            <span id="q-percent-label">17%</span>
+          </div>
+          <div class="quest-progress-track">
+            <div id="q-progress-fill" class="quest-progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="question-container">
+          <!-- Soalan dipaparkan secara dinamik oleh JavaScript -->
+        </div>
+
+        <p id="err-question" class="error-msg" style="text-align:center; margin-top:14px;">
+          ⚠️ Sila pilih satu jawapan sebelum meneruskan langkah seterusnya.
+        </p>
+
+        <div class="btn-row">
+          <button type="button" id="btn-q-prev" class="retro-btn btn-blue">⬅️ Kembali</button>
+          <button type="button" id="btn-q-next" class="retro-btn btn-green">Seterusnya ➡️</button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 4 — PETI GANJARAN & PENJANAAN SIJIL
+           ========================================================= -->
+      <section id="screen-4" class="screen">
+        <!-- Bahagian Peti Harta Karun -->
+        <div id="chest-phase">
+          <h2 class="pixel-heading" style="font-size: clamp(1.1rem, 2.5vw, 1.65rem);">PETI GANJARAN PENJELAJAH</h2>
+
+          <div class="chest-stage">
+            <div id="chest-glow" class="chest-glow-aura"></div>
+
+            <div id="chest-box" class="chest-svg-wrap" title="Klik untuk buka peti ganjaran!">
+              <!-- Pixel Treasure Chest SVG -->
+              <svg id="chest-closed-svg" width="180" height="150" viewBox="0 0 18 15" shape-rendering="crispEdges">
+                <!-- Lid -->
+                <rect x="2" y="2" width="14" height="2" fill="#b45309"/>
+                <rect x="1" y="4" width="16" height="4" fill="#d97706"/>
+                <!-- Gold Trim -->
+                <rect x="1" y="3" width="2" height="10" fill="#fbbf24"/>
+                <rect x="15" y="3" width="2" height="10" fill="#fbbf24"/>
+                <rect x="1" y="7" width="16" height="2" fill="#f59e0b"/>
+                <!-- Base -->
+                <rect x="2" y="9" width="14" height="5" fill="#92400e"/>
+                <!-- Lock -->
+                <rect x="7" y="6" width="4" height="5" fill="#fef08a"/>
+                <rect x="8" y="8" width="2" height="2" fill="#1e1b4b"/>
+              </svg>
+
+              <!-- Open Treasure Chest SVG (Hidden initially) -->
+              <svg id="chest-open-svg" width="180" height="165" viewBox="0 0 18 17" shape-rendering="crispEdges" style="display:none;">
+                <!-- Open Lid tilted back -->
+                <rect x="2" y="0" width="14" height="3" fill="#b45309"/>
+                <rect x="1" y="2" width="16" height="2" fill="#fbbf24"/>
+                <!-- Radiant Treasure Inside -->
+                <rect x="3" y="4" width="12" height="4" fill="#fef08a"/>
+                <rect x="5" y="5" width="3" height="2" fill="#38bdf8"/>
+                <rect x="10" y="5" width="3" height="2" fill="#10b981"/>
+                <rect x="7" y="4" width="4" height="3" fill="#fbbf24"/>
+                <!-- Base -->
+                <rect x="1" y="8" width="16" height="7" fill="#92400e"/>
+                <rect x="1" y="8" width="2" height="7" fill="#fbbf24"/>
+                <rect x="15" y="8" width="2" height="7" fill="#fbbf24"/>
+                <rect x="2" y="8" width="14" height="1" fill="#f59e0b"/>
+                <rect x="7" y="9" width="4" height="3" fill="#fef08a"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="dialogue-box" style="margin: 0 auto;">
+            <span class="dialogue-tag">KAPTEN KEBENARAN JAWI</span>
+            <p class="dialogue-text" id="dialogue-4">
+              “Tahniah, wira Jawi! Terima kasih kerana berkongsi pengalaman pembelajaran kamu. Kini tiba masanya untuk menerima ganjaran!”
+            </p>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btn-open-chest" class="retro-btn btn-gold" style="font-size:1.25rem; padding:16px 32px;">
+              🎁 BUKA PETI GANJARAN
+            </button>
+          </div>
+        </div>
+
+        <!-- Bahagian Sijil Penyertaan (Muncul selepas peti dibuka) -->
+        <div id="certificate-phase" class="cert-section" style="display:none;">
+          <h2 class="pixel-heading no-print" style="font-size: clamp(1rem, 2.2vw, 1.45rem); margin-bottom:10px;">
+            🏆 GANJARAN WIRA JAWI DITERIMA!
+          </h2>
+
+          <div class="cert-scroll-container">
+            <div id="certificate-capture-area" class="certificate-sheet">
+              <div class="cert-outer-border">
+                <span class="cert-corner tl"></span>
+                <span class="cert-corner tr"></span>
+                <span class="cert-corner bl"></span>
+                <span class="cert-corner br"></span>
+
+                <!-- Top Emblem & Title -->
+                <div>
+                  <div class="cert-top-decor">
+                    <span style="font-size:1.5rem;">⭐</span>
+                    <svg width="38" height="42" viewBox="0 0 18 20" shape-rendering="crispEdges">
+                      <rect x="4" y="2" width="10" height="2" fill="#f59e0b"/>
+                      <rect x="2" y="3" width="2" height="5" fill="#d97706"/>
+                      <rect x="14" y="3" width="2" height="5" fill="#d97706"/>
+                      <rect x="4" y="4" width="10" height="6" fill="#fbbf24"/>
+                      <rect x="5" y="10" width="8" height="2" fill="#d97706"/>
+                      <rect x="7" y="12" width="4" height="4" fill="#b45309"/>
+                      <rect x="4" y="16" width="10" height="2" fill="#78350f"/>
+                    </svg>
+                    <span style="font-size:1.5rem;">⭐</span>
+                  </div>
+                  <div class="cert-title">SIJIL PENYERTAAN</div>
+                  <div class="cert-subtitle">JAWIQUEST: MISI DUNIA JAWI</div>
+                </div>
+
+                <!-- Recipient Section -->
+                <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+                  <p class="cert-intro">Dengan sukacitanya sijil ini dianugerahkan kepada</p>
+                  <div class="cert-student-name-wrap">
+                    <div id="cert-name-display" class="cert-student-name">NAMA MURID</div>
+                  </div>
+                  <p class="cert-body-text">
+                    atas penyertaan dalam aktiviti pembelajaran digital <strong>JawiQuest</strong> bagi mata pelajaran
+                    <strong>Jawi Tahun 2</strong> yang merangkumi <em>Hukum Pengguguran Huruf Alif dalam Suku Kata Tertutup KVK</em>
+                    serta <em>Vokal E-Pepet dan E-Taling</em>.
+                  </p>
+                </div>
+
+                <!-- Bottom Congratulation & Metadata -->
+                <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                  <div class="cert-syabas">SYABAS, WIRA JAWI!</div>
+                  <div class="cert-footer">
+                    <div class="cert-meta-block">
+                      <div>Kelas: <span id="cert-class-display">-</span></div>
+                      <div>Tarikh: <span id="cert-date-display">-</span></div>
+                    </div>
+                    <div class="cert-medal-badge">
+                      <span style="font-size:1.4rem;">🏅</span>
+                      <div>
+                        <div style="font-size:0.75rem; text-transform:uppercase;">Lencana Pencapaian</div>
+                        <div style="font-size:0.88rem; font-weight:800;">Penjelajah Jawi Tahun 2</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Penghantaran Data kepada Guru -->
+          <div id="sync-status-banner" class="sync-status-box no-print">
+            Menyemak status rekod maklum balas...
+          </div>
+
+          <!-- Action Buttons (Excluded during Print & Download) -->
+          <div class="btn-row no-print">
+            <button type="button" id="btn-download-pdf" class="retro-btn btn-gold">
+              📄 MUAT TURUN SIJIL PDF
+            </button>
+            <button type="button" id="btn-download-png" class="retro-btn btn-green">
+              🖼️ SIMPAN SEBAGAI GAMBAR
+            </button>
+            <button type="button" id="btn-print-cert" class="retro-btn btn-blue">
+              🖨️ CETAK SIJIL
+            </button>
+            <button type="button" id="btn-restart-home" class="retro-btn btn-purple">
+              🏠 KEMBALI KE LAMAN UTAMA
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- External Libraries for Real PNG & PDF Export (with graceful fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script>
+    /**
+     * ============================================================================
+     * KONFIGURASI INTEGRASI GURU (GOOGLE SHEETS / JOTFORM WEBHOOK)
+     * ============================================================================
+     * Arahan: Masukkan URL Google Apps Script Web App anda di bawah apabila sedia.
+     * Jangan letakkan API key atau kata laluan sulit di sini.
+     * Jika dibiarkan kosong (""), data hanya disimpan secara tempatan pada peranti.
+     */
+    const TEACHER_INTEGRATION_CONFIG = {
+      googleSheetsWebhookUrl: "", // Contoh: "https://script.google.com/macros/s/XXXX/exec"
+      enableJotformPostMessage: false // Menghantar data selamat ke parent iframe Jotform jika dibenamkan
+    };
+
+    /**
+     * ============================================================================
+     * 1. RETRO CHIPTUNE AUDIO ENGINE (WEB AUDIO API - SIFAR FAIL LUARAN)
+     * ============================================================================
+     */
+    class RetroAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.sfxEnabled = true;
+        this.bgmEnabled = true;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        // Soft cheerful 8-bit adventure melody (frequencies in Hz)
+        this.melody = [
+          523.25, 0, 659.25, 783.99, 659.25, 0, 523.25, 587.33,
+          659.25, 0, 523.25, 440.00, 523.25, 0, 0, 0,
+          587.33, 0, 698.46, 880.00, 783.99, 0, 659.25, 587.33,
+          523.25, 659.25, 783.99, 1046.50, 783.99, 0, 0, 0
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+        if (!this.sfxEnabled || !freq) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playClick() {
+        this.playTone(740, 0.06, 'square', 0.06, 0);
+        this.playTone(980, 0.07, 'square', 0.05, 0.04);
+      }
+
+      playSelect() {
+        this.playTone(587.33, 0.08, 'triangle', 0.1, 0);
+        this.playTone(880.00, 0.14, 'triangle', 0.1, 0.06);
+      }
+
+      playTransition() {
+        this.playTone(440, 0.07, 'square', 0.05, 0);
+        this.playTone(554.37, 0.07, 'square', 0.05, 0.05);
+        this.playTone(659.25, 0.1, 'square', 0.05, 0.1);
+      }
+
+      playChestOpen() {
+        const notes = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 0.12, 'sawtooth', 0.07, idx * 0.065);
+        });
+      }
+
+      playVictoryFanfare() {
+        const fanfare = [
+          { f: 523.25, d: 0.13, t: 0.00 },
+          { f: 659.25, d: 0.13, t: 0.14 },
+          { f: 783.99, d: 0.13, t: 0.28 },
+          { f: 1046.50, d: 0.35, t: 0.42 },
+          { f: 783.99, d: 0.14, t: 0.80 },
+          { f: 1046.50, d: 0.55, t: 0.96 }
+        ];
+        fanfare.forEach(n => {
+          this.playTone(n.f, n.d, 'square', 0.08, n.t);
+          this.playTone(n.f * 0.5, n.d, 'triangle', 0.08, n.t);
+        });
+      }
+
+      startBgm() {
+        if (this.bgmTimer || !this.bgmEnabled) return;
+        this.init();
+        this.bgmTimer = setInterval(() => {
+          if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          const freq = this.melody[this.bgmStep % this.melody.length];
+          if (freq > 0) {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.025, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          }
+          this.bgmStep++;
+        }, 280);
+      }
+
+      stopBgm() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+    }
+
+    const audio = new RetroAudioEngine();
+
+    /**
+     * ============================================================================
+     * 2. BAHASA MELAYU MALAYSIA (ms-MY) VOICE NARRATOR
+     * ============================================================================
+     * Mematuhi peraturan: Hanya guna suara ms-MY jika wujud pada peranti.
+     * Jangan sekali-kali menggantikan dengan suara Bahasa Indonesia (id-ID).
+     */
+    class MalaysianVoiceNarrator {
+      constructor() {
+        this.malaysianVoice = null;
+        this.lastText = "";
+        this.loadVoices();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+        }
+      }
+
+      loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        // Cari suara Bahasa Melayu Malaysia (ms-MY / ms_MY) secara ketat
+        this.malaysianVoice = voices.find(v => {
+          const lang = (v.lang || '').toLowerCase().replace('_', '-');
+          const name = (v.name || '').toLowerCase();
+          const isIndonesian = lang.startsWith('id') || name.includes('indonesia');
+          if (isIndonesian) return false;
+          return lang === 'ms-my' || lang === 'ms' || name.includes('malay') || name.includes('melayu');
+        }) || null;
+      }
+
+      speak(text) {
+        this.lastText = text;
+        if (!audio.sfxEnabled || !('speechSynthesis' in window)) return;
+        this.loadVoices();
+
+        // Jika peranti tiada suara Bahasa Melayu Malaysia, jangan guna suara lain (terutama id-ID)
+        if (!this.malaysianVoice) return;
+
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.voice = this.malaysianVoice;
+        utter.lang = 'ms-MY';
+        utter.rate = 0.96;
+        utter.pitch = 1.08;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    const narrator = new MalaysianVoiceNarrator();
+
+    /**
+     * ============================================================================
+     * 3. PIXEL CONFETTI ENGINE
+     * ============================================================================
+     */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 95) {
+      const colors = ['#fbbf24', '#38bdf8', '#10b981', '#a855f7', '#f43f5e', '#fef08a'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 200,
+          size: Math.floor(Math.random() * 7) + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: Math.random() * 3.5 + 2,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        // Square pixel confetti
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        cCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 30);
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. APPLICATION STATE & QUESTIONS DATA
+     * ============================================================================
+     */
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        title: 'Adakah kamu seronok belajar menggunakan JawiQuest?',
+        type: 'choice',
+        required: true,
+        options: [
+          { value: 'Sangat seronok', emoji: '😄', label: 'Sangat seronok' },
+          { value: 'Biasa sahaja', emoji: '😐', label: 'Biasa sahaja' },
+          { value: 'Kurang seronok', emoji: '😔', label: 'Kurang seronok' }
+        ]
+      },
+      {
+        id: 'q2',
+        title: 'Adakah JawiQuest membantu kamu memahami pelajaran Jawi?',
+        type: 'choice',
+        required: true,
+        options: [
+          { value: 'Sangat membantu', emoji: '😄', label: 'Sangat membantu' },
+          { value: 'Sedikit membantu', emoji: '😐', label: 'Sedikit membantu' },
+          { value: 'Belum membantu', emoji: '😔', label: 'Belum membantu' }
+        ]
+      },
+      {
+        id: 'q3',
+        title: 'Adakah JawiQuest mudah digunakan?',
+        type: 'choice',
+        required: true,
+        options: [
+          { value: 'Mudah', emoji: '😄', label: 'Mudah' },
+          { value: 'Sederhana', emoji: '😐', label: 'Sederhana' },
+          { value: 'Sukar', emoji: '😔', label: 'Sukar' }
+        ]
+      },
+      {
+        id: 'q4',
+        title: 'Aktiviti manakah yang paling kamu suka?',
+        type: 'activity',
+        required: true,
+        options: [
+          { value: 'Video pembelajaran', icon: '🎬', label: 'Video pembelajaran' },
+          { value: 'Komik Jawi', icon: '💬', label: 'Komik Jawi' },
+          { value: 'Nota interaktif', icon: '📘', label: 'Nota interaktif' },
+          { value: 'Permainan digital', icon: '🎮', label: 'Permainan digital' },
+          { value: 'Kuiz interaktif', icon: '🧩', label: 'Kuiz interaktif' }
+        ]
+      },
+      {
+        id: 'q5',
+        title: 'Adakah kamu ingin belajar Jawi menggunakan JawiQuest lagi?',
+        type: 'choice',
+        required: true,
+        options: [
+          { value: 'Ya', emoji: '🌟', label: 'Ya' },
+          { value: 'Mungkin', emoji: '🤔', label: 'Mungkin' },
+          { value: 'Tidak', emoji: '🙅', label: 'Tidak' }
+        ]
+      },
+      {
+        id: 'q6',
+        title: 'Apakah yang ingin kamu kongsikan tentang JawiQuest? (Pilihan)',
+        type: 'text',
+        required: false,
+        placeholder: 'Tulis komen atau cadangan kamu di sini (boleh dikosongkan jika tiada)...'
+      }
+    ];
+
+    const state = {
+      currentScreen: 1,
+      currentQuestionIndex: 0,
+      studentName: '',
+      studentClass: '',
+      answers: {
+        q1: '',
+        q2: '',
+        q3: '',
+        q4: '',
+        q5: '',
+        q6: ''
+      },
+      submissionDateMY: '',
+      chestOpened: false
+    };
+
+    /**
+     * ============================================================================
+     * 5. NAVIGATION & SCREEN CONTROLLERS
+     * ============================================================================
+     */
+    function showScreen(screenNum) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`screen-${screenNum}`);
+      if (target) target.classList.add('active');
+      state.currentScreen = screenNum;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Trigger initial celebration on first interaction
+    let initialCelebrationDone = false;
+    function triggerInitialCelebration() {
+      if (initialCelebrationDone) return;
+      initialCelebrationDone = true;
+      audio.init();
+      audio.startBgm();
+      audio.playVictoryFanfare();
+      launchConfetti(80);
+      narrator.speak("Kuasa kebenaran! Kamu telah menyelesaikan misi JawiQuest dengan jayanya. Sebelum menerima ganjaran, kongsikan pengalaman pembelajaran kamu!");
+    }
+
+    document.body.addEventListener('pointerdown', triggerInitialCelebration, { once: true });
+
+    // HUD Controls
+    document.getElementById('btn-bgm-toggle').addEventListener('click', (e) => {
+      audio.bgmEnabled = !audio.bgmEnabled;
+      const btn = e.currentTarget;
+      if (audio.bgmEnabled) {
+        btn.textContent = '🎵 Muzik: ON';
+        btn.classList.remove('muted');
+        audio.startBgm();
+      } else {
+        btn.textContent = '🎵 Muzik: OFF';
+        btn.classList.add('muted');
+        audio.stopBgm();
+      }
+      audio.playClick();
+    });
+
+    document.getElementById('btn-sfx-toggle').addEventListener('click', (e) => {
+      audio.sfxEnabled = !audio.sfxEnabled;
+      const btn = e.currentTarget;
+      if (audio.sfxEnabled) {
+        btn.textContent = '🔊 Bunyi: ON';
+        btn.classList.remove('muted');
+        audio.playClick();
+      } else {
+        btn.textContent = '🔇 Bunyi: OFF';
+        btn.classList.add('muted');
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    });
+
+    document.getElementById('btn-voice-replay').addEventListener('click', () => {
+      audio.playClick();
+      if (state.currentScreen === 1) {
+        narrator.speak(document.getElementById('dialogue-1').textContent);
+      } else if (state.currentScreen === 4) {
+        narrator.speak(document.getElementById('dialogue-4').textContent);
+      } else if (state.currentScreen === 3) {
+        narrator.speak(QUESTIONS[state.currentQuestionIndex].title);
+      } else {
+        narrator.speak("Pastikan nama kamu dieja dengan betul kerana nama ini akan tertera pada sijil penyertaan.");
+      }
+    });
+
+    // Screen 1 -> Screen 2
+    document.getElementById('btn-start-mission').addEventListener('click', () => {
+      audio.playTransition();
+      showScreen(2);
+    });
+
+    // Screen 2 Navigation
+    document.getElementById('btn-s2-back').addEventListener('click', () => {
+      audio.playTransition();
+      showScreen(1);
+    });
+
+    document.getElementById('btn-s2-next').addEventListener('click', () => {
+      const nameInput = document.getElementById('student-name');
+      const classInput = document.getElementById('student-class');
+      const errName = document.getElementById('err-name');
+      const errClass = document.getElementById('err-class');
+
+      const nameVal = nameInput.value.trim();
+      const classVal = classInput.value.trim();
+
+      let valid = true;
+      if (!nameVal) {
+        errName.style.display = 'block';
+        valid = false;
+      } else {
+        errName.style.display = 'none';
+      }
+
+      if (!classVal) {
+        errClass.style.display = 'block';
+        valid = false;
+      } else {
+        errClass.style.display = 'none';
+      }
+
+      if (!valid) {
+        audio.playTone(220, 0.15, 'sawtooth', 0.08);
+        return;
+      }
+
+      state.studentName = nameVal;
+      state.studentClass = classVal;
+      state.currentQuestionIndex = 0;
+
+      audio.playTransition();
+      renderQuestion();
+      showScreen(3);
+    });
+
+    /**
+     * ============================================================================
+     * 6. SCREEN 3: ONE-QUESTION-AT-A-TIME FEEDBACK ENGINE
+     * ============================================================================
+     */
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentQuestionIndex];
+      const total = QUESTIONS.length;
+      const step = state.currentQuestionIndex + 1;
+      const percent = Math.round((step / total) * 100);
+
+      document.getElementById('q-step-label').textContent = `Soalan ${step} daripada ${total}`;
+      document.getElementById('q-percent-label').textContent = `${percent}%`;
+      document.getElementById('q-progress-fill').style.width = `${percent}%`;
+      document.getElementById('err-question').style.display = 'none';
+
+      const nextBtn = document.getElementById('btn-q-next');
+      nextBtn.innerHTML = step === total ? 'Ke Peti Ganjaran 🎁' : 'Seterusnya ➡️';
+
+      const container = document.getElementById('question-container');
+      let html = `<h3 class="question-title">${q.title}</h3>`;
+
+      if (q.type === 'choice') {
+        html += `<div class="options-grid">`;
+        q.options.forEach(opt => {
+          const isSelected = state.answers[q.id] === opt.value ? 'selected' : '';
+          html += `
+            <div class="option-card ${isSelected}" data-value="${opt.value}" role="button" tabindex="0">
+              <div class="option-emoji">${opt.emoji}</div>
+              <div class="option-label">${opt.label}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === 'activity') {
+        html += `<div class="options-grid activities-grid">`;
+        q.options.forEach(opt => {
+          const isSelected = state.answers[q.id] === opt.value ? 'selected' : '';
+          html += `
+            <div class="option-card ${isSelected}" data-value="${opt.value}" role="button" tabindex="0">
+              <div style="background:#1e1b4b; border:2px solid #fbbf24; padding:10px 14px; font-size:2.1rem; box-shadow:3px 3px 0 #090418;">
+                ${opt.icon}
+              </div>
+              <div class="option-label">${opt.label}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === 'text') {
+        const savedText = state.answers[q.id] || '';
+        html += `
+          <textarea id="q6-textarea" class="feedback-textarea" maxlength="400" placeholder="${q.placeholder}">${savedText}</textarea>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      // Bind card selection events
+      if (q.type === 'choice' || q.type === 'activity') {
+        container.querySelectorAll('.option-card').forEach(card => {
+          const selectHandler = () => {
+            container.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            state.answers[q.id] = card.getAttribute('data-value');
+            document.getElementById('err-question').style.display = 'none';
+            audio.playSelect();
+          };
+          card.addEventListener('click', selectHandler);
+          card.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              selectHandler();
+            }
+          });
+        });
+      } else if (q.type === 'text') {
+        const ta = document.getElementById('q6-textarea');
+        ta.addEventListener('input', () => {
+          state.answers[q.id] = ta.value;
+        });
+      }
+    }
+
+    document.getElementById('btn-q-prev').addEventListener('click', () => {
+      audio.playTransition();
+      if (state.currentQuestionIndex > 0) {
+        state.currentQuestionIndex--;
+        renderQuestion();
+      } else {
+        showScreen(2);
+      }
+    });
+
+    document.getElementById('btn-q-next').addEventListener('click', () => {
+      const q = QUESTIONS[state.currentQuestionIndex];
+      if (q.required && !state.answers[q.id]) {
+        document.getElementById('err-question').style.display = 'block';
+        audio.playTone(220, 0.15, 'sawtooth', 0.08);
+        return;
+      }
+
+      if (state.currentQuestionIndex < QUESTIONS.length - 1) {
+        audio.playTransition();
+        state.currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        // Selesai semua soalan -> Halaman 4 (Peti Ganjaran)
+        audio.playTransition();
+        resetChestStage();
+        showScreen(4);
+        narrator.speak("Tahniah, wira Jawi! Terima kasih kerana berkongsi pengalaman pembelajaran kamu. Kini tiba masanya untuk menerima ganjaran!");
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 7. SCREEN 4: TREASURE CHEST UNLOCK & AUTOMATIC CERTIFICATE GENERATION
+     * ============================================================================
+     */
+    function getMalaysiaDateFormatted() {
+      try {
+        const now = new Date();
+        return new Intl.DateTimeFormat('ms-MY', {
+          timeZone: 'Asia/Kuala_Lumpur',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(now);
+      } catch (e) {
+        return new Date().toLocaleDateString('ms-MY');
+      }
+    }
+
+    function resetChestStage() {
+      state.chestOpened = false;
+      document.getElementById('chest-phase').style.display = 'block';
+      document.getElementById('certificate-phase').style.display = 'none';
+      document.getElementById('chest-closed-svg').style.display = 'block';
+      document.getElementById('chest-open-svg').style.display = 'none';
+      document.getElementById('chest-glow').classList.remove('active');
+      document.getElementById('btn-open-chest').disabled = false;
+    }
+
+    function populateCertificate() {
+      state.submissionDateMY = getMalaysiaDateFormatted();
+
+      const nameEl = document.getElementById('cert-name-display');
+      nameEl.textContent = state.studentName.toUpperCase();
+
+      // Auto-scale font size for very long student names so it never overflows
+      const len = state.studentName.length;
+      if (len > 48) {
+        nameEl.style.fontSize = '1.05rem';
+      } else if (len > 34) {
+        nameEl.style.fontSize = '1.3rem';
+      } else if (len > 24) {
+        nameEl.style.fontSize = '1.55rem';
+      } else {
+        nameEl.style.fontSize = '1.9rem';
+      }
+
+      document.getElementById('cert-class-display').textContent = state.studentClass;
+      document.getElementById('cert-date-display').textContent = state.submissionDateMY;
+    }
+
+    async function saveAndSubmitFeedback() {
+      const payload = {
+        timestamp: new Date().toISOString(),
+        tarikh_malaysia: state.submissionDateMY,
+        nama_murid: state.studentName,
+        kelas: state.studentClass,
+        soalan_1_seronok: state.answers.q1,
+        soalan_2_faham: state.answers.q2,
+        soalan_3_mudah: state.answers.q3,
+        soalan_4_aktiviti_kegemaran: state.answers.q4,
+        soalan_5_belajar_lagi: state.answers.q5,
+        soalan_6_komen: state.answers.q6.trim() || '(Tiada komen)'
+      };
+
+      // 1. Simpan salinan tempatan dalam localStorage
+      try {
+        const existing = JSON.parse(localStorage.getItem('jawiquest_feedback_records') || '[]');
+        existing.push(payload);
+        localStorage.setItem('jawiquest_feedback_records', JSON.stringify(existing));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+
+      // 2. Hantar ke Parent Window jika dibenamkan dalam Jotform iframe
+      if (TEACHER_INTEGRATION_CONFIG.enableJotformPostMessage && window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({
+            type: 'JAWIQUEST_FEEDBACK_SUBMITTED',
+            data: payload
+          }, '*');
+        } catch (e) {}
+      }
+
+      // 3. Hantar ke Google Sheets Webhook jika dikonfigurasikan oleh guru
+      const statusBox = document.getElementById('sync-status-banner');
+      const webhookUrl = (TEACHER_INTEGRATION_CONFIG.googleSheetsWebhookUrl || '').trim();
+
+      if (!webhookUrl) {
+        statusBox.className = 'sync-status-box local-only no-print';
+        statusBox.innerHTML = 'ℹ️ <strong>Mod Simpanan Tempatan:</strong> Sambungan Google Sheets belum dikonfigurasikan. Respons disimpan secara tempatan pada peranti ini dan belum dihantar secara automatik kepada guru.';
+        return;
+      }
+
+      try {
+        statusBox.className = 'sync-status-box no-print';
+        statusBox.textContent = '⏳ Menghantar rekod maklum balas kepada guru...';
+
+        await fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = 'sync-status-box synced no-print';
+        statusBox.innerHTML = '✅ <strong>Permintaan dihantar.</strong> Penerimaan rekod oleh guru belum dapat disahkan.';
+      } catch (err) {
+        statusBox.className = 'sync-status-box local-only no-print';
+        statusBox.innerHTML = '⚠️ <strong>Simpanan Tempatan Sahaja:</strong> Tiada sambungan internet untuk menghantar ke pelayan guru. Respons disimpan pada peranti ini.';
+      }
+    }
+
+    function openTreasureChest() {
+      if (state.chestOpened) return;
+      state.chestOpened = true;
+
+      const btn = document.getElementById('btn-open-chest');
+      const chestWrap = document.getElementById('chest-box');
+      btn.disabled = true;
+
+      // Step 1: Shake chest & play chest sound
+      chestWrap.classList.add('chest-shake');
+      audio.playChestOpen();
+
+      setTimeout(() => {
+        chestWrap.classList.remove('chest-shake');
+        // Step 2: Open chest & golden light aura
+        document.getElementById('chest-closed-svg').style.display = 'none';
+        document.getElementById('chest-open-svg').style.display = 'block';
+        document.getElementById('chest-glow').classList.add('active');
+
+        // Step 3: Confetti & Victory Music
+        launchConfetti(140);
+        audio.playVictoryFanfare();
+
+        // Step 4: Reveal Certificate automatically
+        setTimeout(() => {
+          populateCertificate();
+          saveAndSubmitFeedback();
+          document.getElementById('chest-phase').style.display = 'none';
+          document.getElementById('certificate-phase').style.display = 'block';
+          launchConfetti(90);
+        }, 1250);
+      }, 650);
+    }
+
+    document.getElementById('btn-open-chest').addEventListener('click', openTreasureChest);
+    document.getElementById('chest-box').addEventListener('click', openTreasureChest);
+
+    /**
+     * ============================================================================
+     * 8. CERTIFICATE EXPORT (PNG, PDF, PRINT) & RESTART
+     * ============================================================================
+     */
+    function getSafeFileName(ext) {
+      const cleanName = (state.studentName || 'Murid')
+        .replace(/[^a-zA-Z0-9\s]/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      return `Sijil_JawiQuest_${cleanName}.${ext}`;
+    }
+
+    // Export as PNG Image
+    document.getElementById('btn-download-png').addEventListener('click', async () => {
+      audio.playClick();
+      const target = document.getElementById('certificate-capture-area');
+      if (typeof html2canvas === 'undefined') {
+        alert('Fungsi muat turun gambar memerlukan sambungan internet. Anda boleh menggunakan butang CETAK SIJIL dan pilih "Save as PDF".');
+        return;
+      }
+
+      const btn = document.getElementById('btn-download-png');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ MENJANA GAMBAR...';
+      btn.disabled = true;
+
+      try {
+        const canvas = await html2canvas(target, {
+          scale: 2.5,
+          useCORS: true,
+          backgroundColor: '#fffdf7'
+        });
+        const link = document.createElement('a');
+        link.download = getSafeFileName('png');
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('Gagal menjana gambar. Sila guna butang CETAK SIJIL.');
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    });
+
+    // Export as A4 Landscape PDF
+    document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+      audio.playClick();
+      const target = document.getElementById('certificate-capture-area');
+      if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+        window.print();
+        return;
+      }
+
+      const btn = document.getElementById('btn-download-pdf');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ MENJANA PDF...';
+      btn.disabled = true;
+
+      try {
+        const canvas = await html2canvas(target, {
+          scale: 2.5,
+          useCORS: true,
+          backgroundColor: '#fffdf7'
+        });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4'
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, 297, 210);
+        pdf.save(getSafeFileName('pdf'));
+      } catch (err) {
+        window.print();
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    });
+
+    // Print Certificate
+    document.getElementById('btn-print-cert').addEventListener('click', () => {
+      audio.playClick();
+      window.print();
+    });
+
+    // Return to Main Screen
+    document.getElementById('btn-restart-home').addEventListener('click', () => {
+      audio.playTransition();
+      state.currentQuestionIndex = 0;
+      state.studentName = '';
+      state.studentClass = '';
+      state.answers = { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' };
+      document.getElementById('student-name').value = '';
+      document.getElementById('student-class').value = '';
+      resetChestStage();
+      showScreen(1);
+      launchConfetti(60);
+    });
+  </script>
+</body>
+</html>
